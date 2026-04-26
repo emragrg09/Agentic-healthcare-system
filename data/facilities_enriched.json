@@ -65,9 +65,9 @@
     "extraction_confidence": "medium",
     "raw_notes": "[\"Has been in operation for 10 years\",\"Dental clinic\"]",
     "rule_violations": [],
-    "trust_min": 0.19999999999999996,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.2
   },
   {
     "facility_name": "108 Eye And Heath Centre",
@@ -212,9 +212,9 @@
         "citation": "Basic surgical safety norms"
       }
     ],
-    "trust_min": 0.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.0
   },
   {
     "facility_name": "14 Stars Dental",
@@ -242,9 +242,9 @@
     "extraction_confidence": "high",
     "raw_notes": "[\"General dentistry services\"]",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "24x7 Family Clinix",
@@ -269,9 +269,9 @@
     "extraction_confidence": "high",
     "raw_notes": "[]",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "3 E EYE CARE",
@@ -296,9 +296,9 @@
     "extraction_confidence": "high",
     "raw_notes": "nan",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "30 + Ayurved Clinic",
@@ -323,9 +323,9 @@
     "extraction_confidence": "high",
     "raw_notes": "nan",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "32 Crowns Dental Clinic",
@@ -353,9 +353,9 @@
     "extraction_confidence": "high",
     "raw_notes": "nan",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "32 Dental Care",
@@ -459,9 +459,9 @@
         "citation": "Basic surgical safety norms"
       }
     ],
-    "trust_min": 0.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.0
   },
   {
     "facility_name": "32 Dental Care Multispeciality Dental Clinic",
@@ -490,9 +490,9 @@
     "extraction_confidence": "high",
     "raw_notes": "[\"Multispeciality dental clinic\"]",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "32 Dental Focus",
@@ -521,9 +521,9 @@
     "extraction_confidence": "high",
     "raw_notes": "[\"Specializes in periodontics\",\"Uses advanced evidence-based technologies\",\"Offers complete dental treatment under one roof\",\"Maintains a specialized dental team of doctors\",\"Provides painless dental treatment\",\"In its 6th year of operation\"]",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "32 Dental Spa",
@@ -602,9 +602,9 @@
     "extraction_confidence": "medium",
     "raw_notes": "[\"Outpatient dental care\",\"Specializes in laser dentistry\",\"Has operated for 12 years in healthcare\",\"Dentist with MDS on staff\",\"Has 10 years of operation\",\"Located in Pune, Maharashtra, India\",\"Specializes in dental implants\",\"Listed as a top endodontics clinic in Shivajinagar\",\"Specializes in cosmetic dentistry\",\"Outpatient dental services\",\"Located in Baner, Pune, Maharashtra\",\"Endodontics clinic located in Shivajinagar, Pune\"]",
     "rule_violations": [],
-    "trust_min": 0.19999999999999996,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.2
   },
   {
     "facility_name": "32 Diamonds Smile",
@@ -647,9 +647,9 @@
     "extraction_confidence": "high",
     "raw_notes": "[\"Dental clinic providing outpatient dental care\",\"Specializes in root canal therapy\",\"Specializes in cosmetic tooth reshaping\"]",
     "rule_violations": [],
-    "trust_min": 0.8,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.8
   },
   {
     "facility_name": "32 Gems Dental Clinic",
@@ -683,9 +683,9 @@
     "extraction_confidence": "high",
     "raw_notes": "[\"Clinicians have achieved the highest level of generalist dental education, with many specializing in orthodontics and dental implants\",\"Uses market-leading products for dental procedures\",\"Consultation rooms are equipped with state-of-the-art facilities\"]",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "32 Gems multispeciality dental clinic &Implant centre",
@@ -774,9 +774,9 @@
     "extraction_confidence": "medium",
     "raw_notes": "[\"Prosthetic rehabilitation provided\",\"Implant centre\",\"Multispeciality dental clinic\"]",
     "rule_violations": [],
-    "trust_min": 0.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.0
   },
   {
     "facility_name": "32 Kings Dental Clinic",
@@ -855,9 +855,9 @@
     "extraction_confidence": "medium",
     "raw_notes": "[\"Operates in Kochi and Perumbavoor, Kerala, India\",\"Originates from Madathil Dental Clinic and has served the Perumbavoor community since 1980\",\"Outpatient dental clinic\"]",
     "rule_violations": [],
-    "trust_min": 0.09999999999999998,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.1
   },
   {
     "facility_name": "32 Pearl Dental Clinic",
@@ -885,9 +885,9 @@
     "extraction_confidence": "high",
     "raw_notes": "nan",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   },
   {
     "facility_name": "32 PEARLs Advanced Dental Care Centre Santokhgarh",
@@ -932,9 +932,9 @@
     "extraction_confidence": "high",
     "raw_notes": "[\"Located in Santokhgarh, Una, Himachal Pradesh\",\"Implant and Orthodontic dental hospital signage visible in property\",\"Follows WHO standards for sterilization and hygiene including hand washing, PPE, glove changes, sterilization of non-disposable items, use of disposable instruments, antimicrobial disinfection\",\"Founded on 21 June 2006\",\"Specializes in dental implants and orthodontic treatment\",\"Dr. Aman Prashar governs the hospital\"]",
     "rule_violations": [],
-    "trust_min": 0.9,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.9
   },
   {
     "facility_name": "32 Pearls Dental Care",
@@ -1002,9 +1002,9 @@
         "citation": "Basic surgical safety norms"
       }
     ],
-    "trust_min": 0.5499999999999999,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.4
   },
   {
     "facility_name": "32 Pearls Dental Clinic",
@@ -1175,9 +1175,9 @@
         "citation": "Basic surgical safety norms"
       }
     ],
-    "trust_min": 0.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 0.0
   },
   {
     "facility_name": "32 Pearls Dental Clinic (Kaladhungi Rd, Unchapul, Haldwani, Uttarakhand 263139)",
@@ -1208,8 +1208,8 @@
     "extraction_confidence": "high",
     "raw_notes": "[]",
     "rule_violations": [],
-    "trust_min": 1.0,
     "peer_anomaly_percentile": 50.0,
-    "peer_anomaly_flags": []
+    "peer_anomaly_flags": [],
+    "trust_min": 1.0
   }
 ]

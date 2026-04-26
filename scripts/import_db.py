@@ -1,15 +1,14 @@
 """
-Run AFTER extract.py finishes.
-Reads data/extracted.json and inserts into PostgreSQL.
+Run AFTER enrich.py finishes.
+Reads data/facilities_enriched.json and upserts into PostgreSQL.
 """
 import json
 import os
 import psycopg2
-from psycopg2.extras import execute_values
 from dotenv import load_dotenv
 import pgeocode
 
-load_dotenv("../.env.local")
+load_dotenv(".env.local")
 nomi = pgeocode.Nominatim("in")
 
 
@@ -25,43 +24,36 @@ def pincode_to_coords(pincode):
     return None, None
 
 
-def trust_min_from_signals(record):
-    scores = []
-
-    confidence = record.get("extraction_confidence", "medium")
-    conf_map = {"high": 0.9, "medium": 0.6, "low": 0.3}
-    scores.append(conf_map.get(confidence, 0.5))
-
-    violations = record.get("rule_violations", [])
-    if isinstance(violations, list):
-        violation_score = max(0, 1.0 - len(violations) * 0.2)
-        scores.append(violation_score)
-
-    percentile = record.get("peer_anomaly_percentile")
-    if percentile is not None:
-        peer_score = 1.0 - (percentile / 100.0)
-        scores.append(peer_score)
-
-    return min(scores) if scores else 0.5
-
-
 def main():
-    with open("../data/extracted.json") as f:
+    input_path = "data/facilities_enriched.json"
+    if not os.path.exists(input_path):
+        print(f"Error: {input_path} not found. Please run enrich.py first.")
+        return
+
+    with open(input_path) as f:
         records = json.load(f)
 
-    print(f"Importing {len(records)} records...")
+    print(f"Importing {len(records)} records from {input_path}...")
 
     conn = psycopg2.connect(os.getenv("DATABASE_URL"))
     cur = conn.cursor()
 
     inserted = 0
+    skipped = 0
     for r in records:
         if "error" in r:
+            skipped += 1
             continue
 
-        lat, lon = pincode_to_coords(r.get("pincode"))
+        lat = r.get("lat")
+        lon = r.get("lon")
 
-        trust = trust_min_from_signals(r)
+        # Geocode from pincode if coordinates are missing
+        if lat is None or lon is None:
+            lat, lon = pincode_to_coords(r.get("pincode"))
+
+        # Use the pre-computed trust score from enrich.py
+        trust = r.get("trust_min", 0.5)
 
         cur.execute(
             """INSERT INTO facilities (
@@ -80,7 +72,8 @@ def main():
                 %s, %s,
                 %s, %s, %s,
                 %s, %s, %s
-            )""",
+            )
+            ON CONFLICT DO NOTHING""",
             (
                 r.get("facility_name", "Unknown"),
                 r.get("facility_type"),
@@ -114,7 +107,7 @@ def main():
     conn.commit()
     cur.close()
     conn.close()
-    print(f"Imported {inserted} facilities into PostgreSQL.")
+    print(f"Done! Imported {inserted} facilities. Skipped {skipped} with errors.")
 
 
 if __name__ == "__main__":

@@ -64,7 +64,7 @@ async def extract_one(row_text: str, row_structured: dict, semaphore: asyncio.Se
             combined_input = f"Structured fields:\n{json.dumps(row_structured, default=str)}\n\nUnstructured notes:\n{row_text}"
 
             extract_response = await client.chat.completions.create(
-                model="gpt-4o-mini",
+                model="gpt-5.4-2026-03-05",
                 messages=[
                     {"role": "system", "content": EXTRACT_PROMPT},
                     {"role": "user", "content": combined_input},
@@ -75,7 +75,7 @@ async def extract_one(row_text: str, row_structured: dict, semaphore: asyncio.Se
             extracted = json.loads(extract_response.choices[0].message.content)
 
             check_response = await client.chat.completions.create(
-                model="gpt-4o-mini",
+                model="gpt-5.4-2026-03-05",
                 messages=[
                     {"role": "system", "content": HALLUCINATION_CHECK_PROMPT},
                     {

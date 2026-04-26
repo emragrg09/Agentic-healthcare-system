@@ -94,19 +94,58 @@ def check_rules(facility: Dict[str, Any]) -> List[Dict[str, str]]:
     return violations
 
 def calculate_trust(facility: Dict[str, Any], violations: List[Dict[str, str]]) -> float:
-    # Basic trust calculation
+    """
+    Weighted, severity-based trust score calculation.
+    Score starts at 1.0 and deductions are applied per signal.
+    Human review_status is the ultimate override.
+    """
+
+    # --- SIGNAL 5: Human Review Override (Highest Priority) ---
+    review_status = facility.get("review_status", "")
+    if review_status == "confirmed_ghost":
+        return 0.0  # Instantly untrustworthy — human confirmed fake
+    if review_status == "confirmed_real":
+        return 1.0  # Instantly trustworthy — human confirmed real
+
     trust = 1.0
-    if facility.get("extraction_confidence") == "low":
-        trust -= 0.3
-    elif facility.get("extraction_confidence") == "medium":
-        trust -= 0.1
-        
+
+    # --- SIGNAL 1: AI Extraction Quality ---
+    extraction_confidence = facility.get("extraction_confidence", "high")
+    if extraction_confidence == "low":
+        trust -= 0.30
+    elif extraction_confidence == "medium":
+        trust -= 0.10
+
+    # --- SIGNAL 2: Hallucination Check ---
     unsupported = len(facility.get("unsupported_claims", []))
-    trust -= (unsupported * 0.1)
-    
-    trust -= (len(violations) * 0.15)
-    
-    return max(0.0, min(1.0, trust))
+    trust -= (unsupported * 0.10)
+
+    # --- SIGNAL 3: IPHS Rule Violations (Severity-Weighted) ---
+    RULE_WEIGHTS = {
+        "SURGERY_WITHOUT_ANESTHESIA":    0.30,
+        "EMERGENCY_UNDERSTAFFED":        0.25,
+        "DELIVERY_WITHOUT_NEWBORN_CARE": 0.20,
+        "PHC_BED_SANITY":               0.10,
+        "CHC_BED_SANITY":               0.10,
+        "SDH_BED_SANITY":               0.10,
+        "DH_BED_SANITY":                0.10,
+        "BLOOD_BANK_WITHOUT_PATHOLOGY": 0.15,
+        "ICU_IN_BASIC_FACILITY":        0.20,
+    }
+    for v in violations:
+        rule = v.get("rule", "")
+        penalty = RULE_WEIGHTS.get(rule, 0.15)
+        trust -= penalty
+
+    # --- SIGNAL 4: Peer Anomaly (Statistical Outlier) ---
+    peer_pct = facility.get("peer_anomaly_percentile")
+    if peer_pct is not None:
+        if peer_pct > 95:
+            trust -= 0.20
+        elif peer_pct > 90:
+            trust -= 0.10
+
+    return round(max(0.0, min(1.0, trust)), 3)
 
 def add_peer_comparisons(facilities: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     if not facilities:
@@ -158,24 +197,30 @@ def main():
         
     with open(input_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
-        
-    enriched_data = []
+
+    # --- STEP 1: Check IPHS rule violations for each facility ---
+    print("Step 1: Checking IPHS rule violations...")
     for item in data:
-        violations = check_rules(item)
-        item['rule_violations'] = violations
-        item['trust_min'] = calculate_trust(item, violations)
-        enriched_data.append(item)
-        
-    # Add peer comparisons
-    enriched_data = add_peer_comparisons(enriched_data)
-    
-    # Ensure data directory exists for output (should exist if input exists, but just in case)
+        item['rule_violations'] = check_rules(item)
+
+    # --- STEP 2: Compute peer anomaly percentiles (needs full dataset) ---
+    print("Step 2: Computing peer anomaly percentiles...")
+    data = add_peer_comparisons(data)
+
+    # --- STEP 3: Calculate final trust score (uses violations + peer anomaly) ---
+    print("Step 3: Calculating trust scores...")
+    for item in data:
+        item['trust_min'] = calculate_trust(item, item['rule_violations'])
+
+    # --- Save output ---
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    
     with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(enriched_data, f, indent=2)
-        
-    print(f"Successfully enriched {len(enriched_data)} facilities. Saved to {output_path}.")
+        json.dump(data, f, indent=2)
+
+    flagged = sum(1 for f in data if f['trust_min'] < 0.5)
+    print(f"\nDone! Enriched {len(data)} facilities.")
+    print(f"  Flagged (trust < 0.5): {flagged}")
+    print(f"  Saved to: {output_path}")
 
 if __name__ == "__main__":
     main()

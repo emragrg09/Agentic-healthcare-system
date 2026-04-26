@@ -150,7 +150,7 @@ In the warnings argument, include any suspicious facilities you found that the u
 In the reasoning argument, briefly explain the steps you took (e.g. "Searched for facilities in Bihar", "Found 3 facilities, but 2 had low trust scores").
 """
 
-llm = ChatOpenAI(model="gpt-4o", temperature=0)
+llm = ChatOpenAI(model="gpt-5.4-2026-03-05", temperature=0)
 agent_executor = create_react_agent(llm, tools)
 
 class QueryRequest(BaseModel):
