@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import ChatSidebar from "@/components/ChatSidebar";
 import { FacilityDetailPanel } from "@/components/FacilityDetailPanel";
 import { Legend } from "@/components/Legend";
-import { SearchInput } from "@/components/SearchInput";
 import { TopBar } from "@/components/TopBar";
-import { capabilities, defaultMapState } from "@/data/facilities";
+import { capabilities, defaultMapState, testFacilities } from "@/data/facilities";
 import { filterFacilities } from "@/lib/map-utils";
 import type {
   CapabilityStatus,
   Facility,
   FacilityCard,
   MapState,
+  MapViewMode,
 } from "@/types/healthcare";
 import dynamic from "next/dynamic";
 
@@ -40,11 +41,6 @@ type MapFeature = {
 type FacilitiesApiResponse = {
   count: number;
   facilities: unknown[];
-};
-
-type ChatApiResponse = {
-  answer?: string;
-  facilities?: unknown[];
 };
 
 const getCapabilityStatusFromTrust = (
@@ -141,13 +137,12 @@ const normalizeFacilityCard = (item: unknown): FacilityCard | null => {
 
 export default function Home() {
   const [mapState, setMapState] = useState<MapState>(defaultMapState);
+  const [view, setView] = useState<MapViewMode>("hospitals");
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
+  const [flyToCoords, setFlyToCoords] = useState<[number, number] | null>(null);
   const [facilities, setFacilities] = useState<Facility[]>([]);
-  const [chatAnswer, setChatAnswer] = useState("");
   const [facilityCards, setFacilityCards] = useState<FacilityCard[]>([]);
-  const [isSubmittingQuery, setIsSubmittingQuery] = useState(false);
 
   const states = useMemo(() => {
     const options = facilities.filter((facility) => {
@@ -185,7 +180,12 @@ export default function Home() {
       try {
         const response = await fetch("/api/map-data");
         if (!response.ok) {
-          throw new Error("Failed to load map data");
+          const details = await response.text();
+          throw new Error(
+            details
+              ? `Failed to load map data: ${response.status} ${details}`
+              : `Failed to load map data: ${response.status}`,
+          );
         }
 
         const payload = (await response.json()) as { features?: MapFeature[] };
@@ -232,6 +232,7 @@ export default function Home() {
         setFacilities(nextFacilities);
       } catch (error) {
         console.error(error);
+        setFacilities(testFacilities);
       }
     };
 
@@ -275,15 +276,11 @@ export default function Home() {
     fetchFilteredCards();
   }, [mapState.location.district, mapState.location.state]);
 
-  const handleCapabilityChange = (capability: MapState["capability"]) => {
-    setSelectedFacilityId(null);
-    setMapState((previous) => ({ ...previous, capability }));
-  };
-
   const handleLocationChange = (
     key: keyof MapState["location"],
     value: string,
   ) => {
+    setFlyToCoords(null);
     setSelectedFacilityId(null);
     setMapState((previous) => {
       if (key === "country" && typeof value === "string") {
@@ -318,6 +315,7 @@ export default function Home() {
   };
 
   const handleTrustChange = (trust: number) => {
+    setFlyToCoords(null);
     setSelectedFacilityId(null);
     setMapState((previous) => ({ ...previous, trustMin: trust }));
   };
@@ -326,6 +324,7 @@ export default function Home() {
     key: keyof MapState["availability"],
     value: boolean,
   ) => {
+    setFlyToCoords(null);
     setSelectedFacilityId(null);
     setMapState((previous) => ({
       ...previous,
@@ -336,40 +335,19 @@ export default function Home() {
     }));
   };
 
-  const handleApplyQuery = async () => {
-    if (!query.trim()) {
-      return;
-    }
-
-    setIsSubmittingQuery(true);
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ message: query.trim() }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch chat response");
-      }
-
-      const payload = (await response.json()) as ChatApiResponse;
-      setChatAnswer(payload.answer ?? "");
-      const nextCards = (payload.facilities ?? [])
-        .map((item) => normalizeFacilityCard(item))
-        .filter((item): item is FacilityCard => item !== null);
-      setFacilityCards(nextCards);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsSubmittingQuery(false);
-    }
+  const handleResetFilters = () => {
+    setFlyToCoords(null);
+    setSelectedFacilityId(null);
+    setMapState({
+      ...defaultMapState,
+      location: { ...defaultMapState.location },
+      availability: { ...defaultMapState.availability },
+    });
   };
 
-  const handleCardSelect = (card: FacilityCard) => {
-    setSelectedFacilityId(String(card.id));
+  const handleSelectFacility = (facilityId: string) => {
+    setFlyToCoords(null);
+    setSelectedFacilityId(facilityId);
   };
 
   return (
@@ -382,75 +360,49 @@ export default function Home() {
     >
       <TopBar
         state={mapState}
+        view={view}
         isDarkMode={isDarkMode}
         states={states}
         districts={districts}
-        onCapabilityChange={handleCapabilityChange}
+        facilityCount={filteredFacilities.length}
+        onViewChange={setView}
         onLocationChange={handleLocationChange}
         onTrustChange={handleTrustChange}
         onAvailabilityChange={handleAvailabilityChange}
+        onResetFilters={handleResetFilters}
         onThemeToggle={() => setIsDarkMode((previous) => !previous)}
       />
       <MapView
         facilities={filteredFacilities}
         allFacilities={facilities}
+        view={view}
         location={mapState.location}
         capability={mapState.capability}
         isDarkMode={isDarkMode}
         selectedFacilityId={selectedFacilityId}
-        onSelectFacility={setSelectedFacilityId}
+        flyToCoords={flyToCoords}
+        onSelectFacility={handleSelectFacility}
+        onResetSelection={() => {
+          setSelectedFacilityId(null);
+          setFlyToCoords(null);
+        }}
       />
-      <Legend isDarkMode={isDarkMode} />
+      <Legend isDarkMode={isDarkMode} view={view} />
       <FacilityDetailPanel
         key={selectedFacility?.id ?? "no-selection"}
         facility={selectedFacility}
         capability={mapState.capability}
         isDarkMode={isDarkMode}
-        onClose={() => setSelectedFacilityId(null)}
+        onClose={() => {
+          setSelectedFacilityId(null);
+          setFlyToCoords(null);
+        }}
       />
-      <SearchInput
-        query={query}
+      <ChatSidebar
         isDarkMode={isDarkMode}
-        onQueryChange={setQuery}
-        onSubmit={handleApplyQuery}
+        onSelectFacility={handleSelectFacility}
+        onFlyToLocation={(lat, lng) => setFlyToCoords([lat, lng])}
       />
-      <section
-        className={
-          isDarkMode
-            ? "absolute bottom-20 right-4 z-[1000] max-h-[55vh] w-[360px] overflow-auto rounded-xl border border-white/20 bg-slate-900/85 p-3 text-xs text-slate-100 shadow-2xl"
-            : "absolute bottom-20 right-4 z-[1000] max-h-[55vh] w-[360px] overflow-auto rounded-xl border border-slate-200 bg-white/95 p-3 text-xs text-slate-700 shadow-2xl"
-        }
-      >
-        <p className={isDarkMode ? "mb-2 text-cyan-300" : "mb-2 text-cyan-700"}>
-          {isSubmittingQuery ? "Thinking..." : chatAnswer || "Facility results"}
-        </p>
-        <div className="space-y-2">
-          {facilityCards.map((card) => (
-            <button
-              key={card.id}
-              className={
-                isDarkMode
-                  ? "w-full rounded-md border border-white/10 bg-slate-800 p-2 text-left hover:bg-slate-700"
-                  : "w-full rounded-md border border-slate-200 bg-slate-50 p-2 text-left hover:bg-slate-100"
-              }
-              type="button"
-              onClick={() => handleCardSelect(card)}
-            >
-              <p className="font-semibold">{card.facilityName}</p>
-              <p>
-                {card.facilityType ?? "Unknown type"} | {card.state ?? "Unknown"} /{" "}
-                {card.district ?? "Unknown"}
-              </p>
-              <p>
-                Trust:{" "}
-                {typeof card.trustMin === "number"
-                  ? `${Math.round(card.trustMin * 100)}%`
-                  : "Not scored"}
-              </p>
-            </button>
-          ))}
-        </div>
-      </section>
     </main>
   );
 }
